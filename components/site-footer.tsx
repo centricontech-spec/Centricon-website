@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { AnimatedLogo } from "@/components/animated-logo";
 import { contact, nav, site } from "@/lib/site";
 
 export function SiteFooter() {
@@ -7,14 +7,7 @@ export function SiteFooter() {
     <footer className="bg-ground-deep">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-20 md:grid-cols-12 md:px-10 md:py-24">
         <div className="md:col-span-4">
-          <Image
-            src="/brand/centricon-logo-on-dark.svg"
-            alt="Centricon"
-            width={132}
-            height={200}
-            unoptimized
-            className="h-40 w-auto"
-          />
+          <AnimatedLogo trigger="inView" className="h-44 w-auto" />
         </div>
 
         <div className="md:col-span-2">

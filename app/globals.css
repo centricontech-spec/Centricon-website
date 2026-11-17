@@ -105,7 +105,19 @@ body {
   outline-offset: 3px;
 }
 
-/* Hero headline: lines rise out of a mask on load. */
+main {
+  overflow-x: clip; /* sideways motion (converging cards, ripples) never causes a horizontal scrollbar */
+}
+
+/* =====================================================================================
+   MOTION
+   Everything below animates transform and opacity (plus small SVG strokes and one blur),
+   which browsers hand to the GPU. "Before" states only apply when JavaScript is running
+   (html.js), motion is allowed, and the failsafe hasn't fired (.reveal-all) — so the page
+   is always complete without JS or with reduced motion.
+   ===================================================================================== */
+
+/* ---------- Hero: load ---------- */
 .hero-line {
   display: block;
   overflow: hidden;
@@ -114,6 +126,7 @@ body {
 .hero-line > span {
   display: inline-block;
   animation: line-up 1s var(--ease-brand) both;
+  animation-delay: var(--d, 0ms);
 }
 .hero-fade {
   animation: fade-in 1s 350ms var(--ease-brand) both;
@@ -127,19 +140,500 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-/* Sections ease in as they scroll into view, where the browser supports scroll-driven animation.
-   Elsewhere everything is simply visible. */
+/* The longest rotating word ("social content", ~5.8em) stays on one line on narrow phones. */
+.hero-title {
+  font-size: min(clamp(56px, 10vw, 144px), calc((100vw - 2rem) / 6));
+}
+
+/* ---------- Hero: rolling word — letters roll through like a slot reel ---------- */
+.roll {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.roll-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  color: var(--amber);
+}
+.roll-word > span {
+  display: inline-block;
+}
+.roll-in > span {
+  animation: roll-in 760ms var(--ease-brand) both;
+  animation-delay: calc(var(--c) * 26ms + 140ms);
+}
+.roll-out > span {
+  animation: roll-out 480ms cubic-bezier(0.55, 0, 0.75, 0) both;
+  animation-delay: calc(var(--c) * 16ms);
+}
+@keyframes roll-in {
+  from { transform: translateY(135%); }
+  to { transform: none; }
+}
+@keyframes roll-out {
+  to { transform: translateY(-135%); }
+}
+
+/* ---------- Hero: chapter index + progress ---------- */
+.hx-item button {
+  color: var(--ink-muted);
+  opacity: 0.6;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+.hx-item.is-active button,
+.hx-item button:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+.hx-rail {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+}
+.hx-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--amber);
+  transform-origin: 0 50%;
+  animation: progress var(--word-ms, 2800ms) linear both;
+}
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Hero: the footage slowly pushes in as you scroll away (scroll-driven, where supported).
+   Only the background layer moves — animating the text block measured as the one costly effect. ---------- */
+.hero {
+  view-timeline: --hero block;
+}
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: fade-in linear both;
+    .hero-bg {
+      animation: hero-bg-away linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes hero-bg-away {
+  to { transform: scale(1.12); }
+}
+
+/* ---------- Logo draw (intro, footer, engineering rings) ---------- */
+.animated-logo[data-logo-state="ready"] .logo-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1.02;
+}
+.animated-logo[data-logo-state="ready"] .logo-letter {
+  opacity: 0;
+}
+.animated-logo[data-logo-state="play"] .logo-ring {
+  stroke-dasharray: 1;
+  animation: logo-draw 1100ms var(--ease-brand) both;
+}
+.animated-logo[data-logo-state="play"] .logo-letter {
+  animation: logo-letter 600ms var(--ease-brand) both;
+}
+@keyframes logo-draw {
+  from { stroke-dashoffset: 1.02; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes logo-letter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Intro → header: the logo merges into the navbar ---------- */
+html:not([data-intro]) .intro,
+html[data-intro="skip"] .intro {
+  display: none;
+}
+html[data-intro="play"] body {
+  overflow: hidden;
+}
+/* undrawn until its animation starts (no flash of the finished mark) */
+html[data-intro="play"] .intro .animated-logo[data-logo-state="static"] .logo-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1.02;
+}
+html[data-intro="play"] .intro .animated-logo[data-logo-state="static"] .logo-letter {
+  opacity: 0;
+}
+.animated-logo[data-logo-state="merged"] .logo-rings,
+.animated-logo[data-logo-state="merged"] .logo-letter {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  /* symmetric ease so the eye can follow the parts travelling into the header */
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1), fill 1.1s ease;
+}
+[data-site-logo] {
+  transition: opacity 0.28s ease;
+}
+html[data-intro="play"] [data-site-logo] {
+  opacity: 0;
+}
+header nav,
+header button[aria-controls] {
+  transition: opacity 0.7s var(--ease-brand) 0.15s, transform 0.7s var(--ease-brand) 0.15s;
+}
+html[data-intro="play"] header nav,
+html[data-intro="play"] header button[aria-controls] {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+/* the hero headline waits for the curtain to lift */
+html.intro-run .hero-line > span {
+  animation-delay: calc(var(--d, 0ms) + 3.05s);
+}
+html.intro-run .hero-fade {
+  animation-delay: 3.45s;
+}
+
+/* ---------- Film-strip ticker ---------- */
+.marquee {
+  overflow: hidden;
+  background: var(--ground);
+  border-block: 1px solid var(--line);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 70s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 3vw, 48px);
+  padding: clamp(30px, 3.4vw, 44px) clamp(14px, 1.5vw, 24px);
+}
+.marquee-group::before,
+.marquee-group::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 12px, transparent 12px 26px);
+}
+.marquee-group::before { top: 10px; }
+.marquee-group::after { bottom: 10px; }
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(28px, 3vw, 48px);
+  white-space: nowrap;
+  font: 400 clamp(26px, 3.8vw, 52px) / 1 var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.marquee-item:nth-child(even) {
+  color: var(--ink-muted);
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Who we are: a light sheet over the dark page; the statement pulls into focus ---------- */
+.sheet {
+  position: relative;
+  border-radius: 28px 28px 0 0;
+}
+@media (min-width: 768px) {
+  .sheet { border-radius: 48px 48px 0 0; }
+}
+[data-reveal="focus"] {
+  transform-origin: 0 50%;
+  will-change: filter, transform;
+  transition: filter 1.5s var(--ease-brand), opacity 1.5s var(--ease-brand), transform 1.5s var(--ease-brand);
+}
+@keyframes focus-pull {
+  from { filter: blur(14px); opacity: 0.15; transform: scale(1.035); }
+  to { filter: blur(0); opacity: 1; transform: none; }
+}
+
+/* ---------- What we make: rules draw like the logo strokes, names rise out of them ---------- */
+.svc-rule {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  transition: transform 1.2s var(--ease-brand);
+}
+.svc-mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+}
+.svc-name {
+  transition: transform 1s var(--ease-brand) 0.12s;
+}
+.svc-fade {
+  transition: opacity 0.9s var(--ease-brand) 0.3s, color 0.2s ease;
+}
+
+/* ---------- Headline words: rise (out of a mask) or converge (onto the centre) ---------- */
+.sw {
+  display: inline-block;
+}
+.sw > span {
+  display: inline-block;
+}
+[data-reveal="rise"] .sw {
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.06em 0.14em;
+  margin-block: -0.06em -0.14em;
+}
+[data-reveal="rise"] .sw > span {
+  transition: transform 0.95s var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 50ms);
+}
+[data-reveal="converge"] .sw > span {
+  transition: transform 1.3s var(--ease-brand), opacity 1s var(--ease-brand);
+}
+
+/* ---------- Headline: wipe (left to right) ---------- */
+[data-reveal="wipe"] > h2 {
+  clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+  transition: clip-path 1.2s var(--ease-brand);
+}
+
+/* ---------- Who we work with: cards close in on the centre ---------- */
+.cv-card {
+  transition: transform 1.3s var(--ease-brand), opacity 1s var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* ---------- How we work: an amber timeline lights each step ---------- */
+.tl-track,
+.tl-line {
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+}
+.tl-track {
+  background: var(--line);
+}
+.tl-line {
+  background: var(--amber);
+  transform-origin: 50% 0;
+  transition: transform 1.8s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.tl-dot {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--ground);
+  border: 2px solid var(--amber);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s;
+}
+.tl-body {
+  transition: opacity 0.8s var(--ease-brand) 0.2s, transform 0.8s var(--ease-brand) 0.2s;
+}
+@media (min-width: 1024px) {
+  .tl-track,
+  .tl-line {
+    left: 0;
+    right: 0;
+    top: 5px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+  .tl-line { transform-origin: 0 50%; }
+  .tl-dot {
+    top: 0;
+    transition-delay: calc(var(--i, 0) * 330ms + 150ms);
+  }
+  .tl-body {
+    transition-delay: calc(var(--i, 0) * 330ms + 300ms);
+  }
+}
+
+/* ---------- Engineering: rules scan in amber, then settle ---------- */
+.scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  transition: transform 1s var(--ease-brand), background-color 0.8s ease;
+  transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms + 0.9s);
+}
+.scan-body {
+  transition: opacity 0.8s var(--ease-brand), transform 0.8s var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 90ms + 0.25s);
+}
+
+/* ---------- Closing: lines rise, the amber full stop drops in and ripples ---------- */
+[data-reveal="lines"] .ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+[data-reveal="lines"] .ln-inline {
+  display: inline-block;
+  vertical-align: top;
+}
+.ln > span {
+  display: inline-block;
+  transition: transform 1.1s var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 130ms);
+}
+.drop {
+  position: relative;
+  display: inline-block;
+  color: var(--amber);
+  transition: transform 0.55s cubic-bezier(0.55, 0, 0.9, 0.4) 0.8s, opacity 0.15s linear 0.8s;
+}
+.ripple {
+  position: absolute;
+  left: 50%;
+  bottom: 0.2em;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ripple i {
+  position: absolute;
+  left: -3em;
+  top: -3em;
+  width: 6em;
+  height: 6em;
+  border-radius: 50%;
+  border: 1px solid var(--amber);
+  opacity: 0;
+  transform: scale(0.03);
+}
+[data-reveal="lines"][data-in] .ripple i {
+  animation: ripple 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) 3 both;
+}
+[data-reveal="lines"][data-in] .ripple i:nth-child(1) { animation-delay: 1.32s; }
+[data-reveal="lines"][data-in] .ripple i:nth-child(2) { animation-delay: 1.75s; }
+[data-reveal="lines"][data-in] .ripple i:nth-child(3) { animation-delay: 2.2s; }
+@keyframes ripple {
+  0% { opacity: 0.85; transform: scale(0.03); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.draw-underline {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transition: transform 1s var(--ease-brand) 0.5s;
+}
+
+/* ---------- Generic fade-up (other pages, tags, leads) ---------- */
+.reveal,
+[data-reveal="up"] {
+  transition: opacity 0.9s var(--ease-brand), transform 0.9s var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* ---------- "Before" states: only with JS + motion allowed ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.reveal-all) .reveal:not([data-in]),
+  html.js:not(.reveal-all) [data-reveal="up"]:not([data-in]) {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  html.js:not(.reveal-all) [data-reveal="focus"]:not([data-in]) {
+    filter: blur(14px);
+    opacity: 0.15;
+    transform: scale(1.035);
+  }
+  html.js:not(.reveal-all) [data-reveal="row"]:not([data-in]) .svc-rule { transform: scaleX(0); }
+  html.js:not(.reveal-all) [data-reveal="row"]:not([data-in]) .svc-name { transform: translateY(115%); }
+  html.js:not(.reveal-all) [data-reveal="row"]:not([data-in]) .svc-fade { opacity: 0; }
+  html.js:not(.reveal-all) [data-reveal="rise"]:not([data-in]) .sw > span { transform: translateY(118%); }
+  html.js:not(.reveal-all) [data-reveal="converge"]:not([data-in]) .sw > span {
+    transform: translateX(var(--dx));
+    opacity: 0;
+  }
+  html.js:not(.reveal-all) [data-reveal="wipe"]:not([data-in]) > h2 { clip-path: inset(-0.2em 100% -0.3em -0.2em); }
+  html.js:not(.reveal-all) [data-reveal="card"]:not([data-in]) {
+    opacity: 0;
+    transform: translateX(calc(var(--cx-sm, 0) * 36px)) rotate(calc(var(--cx-sm, 0) * 1.5deg));
+  }
+  html.js:not(.reveal-all) [data-reveal="timeline"]:not([data-in]) .tl-line { transform: scaleY(0); }
+  html.js:not(.reveal-all) [data-reveal="step"]:not([data-in]) .tl-dot { transform: scale(0); }
+  html.js:not(.reveal-all) [data-reveal="step"]:not([data-in]) .tl-body {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  html.js:not(.reveal-all) [data-reveal="scan"]:not([data-in]) .scan {
+    transform: scaleX(0);
+    background-color: var(--amber);
+  }
+  html.js:not(.reveal-all) [data-reveal="scan"]:not([data-in]) .scan-body {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  html.js:not(.reveal-all) .scramble:not([data-on]) .scramble-live { opacity: 0; }
+  html.js:not(.reveal-all) [data-reveal="lines"]:not([data-in]) .ln > span { transform: translateY(110%); }
+  html.js:not(.reveal-all) [data-reveal="lines"]:not([data-in]) .drop {
+    transform: translateY(-1.6em);
+    opacity: 0;
+  }
+  html.js:not(.reveal-all) [data-reveal]:not([data-in]) .draw-underline { transform: scaleX(0); }
+  html.js:not(.reveal-all) .marquee:not([data-in]) .marquee-track { animation-play-state: paused; }
+
+  @media (min-width: 1024px) {
+    html.js:not(.reveal-all) [data-reveal="card"]:not([data-in]) {
+      transform: translateX(calc(var(--cx, 0) * 110px)) rotate(calc(var(--cx, 0) * 2deg));
+    }
+    html.js:not(.reveal-all) [data-reveal="timeline"]:not([data-in]) .tl-line { transform: scaleX(0); }
+  }
+
+  /* Where the browser supports scroll-driven animation, focus follows the scroll itself. */
+  @supports (animation-timeline: view()) {
+    html.js:not(.reveal-all) [data-reveal="focus"] {
+      transition: none;
+      animation: focus-pull linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 35%;
+      animation-range: entry 0% cover 42%;
     }
   }
 }
 
-html {
+/* ---------- Smooth scrolling (Lenis, desktop) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+html:not(.lenis) {
   scroll-behavior: smooth;
 }
 
@@ -148,6 +642,7 @@ html {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
