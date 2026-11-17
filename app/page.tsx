@@ -2,9 +2,13 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { AnimatedLogo } from "@/components/animated-logo";
 import { Hero } from "@/components/hero";
+import { HoverReel } from "@/components/hover-reel";
 import { Marquee } from "@/components/marquee";
+import { PageTransition } from "@/components/page-transition";
+import { ToolCards } from "@/components/tool-cards";
+import { WorkReel } from "@/components/work-reel";
 import { Arrow, ButtonLink, Container, SectionIntro, Tag, TextLink } from "@/components/ui";
-import { audiences, contact, engineeringServices, steps, videoServices } from "@/lib/site";
+import { audiences, contact, engineeringServices, steps, videoServices, work } from "@/lib/site";
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -22,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 */
 export default function Home() {
   return (
-    <>
+    <PageTransition>
       <Hero lead="AI video, motion and visual production for brands plus the AI systems behind them." />
 
       <Marquee />
@@ -55,9 +59,10 @@ export default function Home() {
       <section id="services" className="scroll-mt-24">
         <Container className="py-26 md:py-42">
           <SectionIntro tag="What we make" title="Video for every screen your brand lives on." motion="rise" />
+          <HoverReel>
           <ul className="mt-16 border-b border-line md:mt-20">
             {videoServices.map((s, i) => (
-              <li key={s.slug} data-reveal="row" className="svc-row relative">
+              <li key={s.slug} data-reveal="row" data-scene={s.scene} className="svc-row relative">
                 <span aria-hidden className="svc-rule" />
                 <Link
                   href={`/services#${s.slug}`}
@@ -79,7 +84,21 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          </HoverReel>
         </Container>
+      </section>
+
+      {/* WORK — a film strip that slides sideways as you scroll */}
+      <section className="bg-ground-deep">
+        <Container className="flex flex-wrap items-end justify-between gap-8 pt-26 md:pt-42">
+          <SectionIntro tag="The reel" title="Every format, one studio." motion="rise" />
+          <div data-reveal="up">
+            <TextLink href="/work">See the work</TextLink>
+          </div>
+        </Container>
+        <div className="pb-20 pt-12 lg:pb-0 lg:pt-0">
+          <WorkReel items={work} />
+        </div>
       </section>
 
       {/* WHO WE WORK WITH — converge */}
@@ -103,6 +122,26 @@ export default function Home() {
                 <p className="mt-4 text-ink-muted">{a.line}</p>
               </div>
             ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* FREE TOOLS */}
+      <section className="relative overflow-hidden">
+        <Container className="py-26 md:py-42">
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <SectionIntro
+              tag="Free tools"
+              title="Try it before you talk to anyone."
+              lead="Price your video, see concepts storyboarded, or get a free clip of your product. No sign-up to start."
+              motion="converge"
+            />
+            <div data-reveal="up">
+              <TextLink href="/tools">All free tools</TextLink>
+            </div>
+          </div>
+          <div className="mt-14 md:mt-20">
+            <ToolCards compact />
           </div>
         </Container>
       </section>
@@ -194,10 +233,11 @@ export default function Home() {
             <a href={contact.whatsappHref} className="text-lead text-ink-muted hover:text-ink">
               WhatsApp {contact.phoneDisplay}
             </a>
-            <ButtonLink href="/contact">Book a call</ButtonLink>
+            <ButtonLink href="/tools/brief">Get an instant estimate</ButtonLink>
+            <ButtonLink href="/contact" variant="outline">Book a call</ButtonLink>
           </div>
         </Container>
       </section>
-    </>
+    </PageTransition>
   );
 }

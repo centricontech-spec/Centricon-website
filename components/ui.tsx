@@ -26,7 +26,7 @@ type ButtonProps = ComponentProps<typeof Link> & {
 };
 
 const variants = {
-  amber: "bg-amber text-on-amber hover:brightness-110",
+  amber: "btn-amber bg-amber text-on-amber",
   ink: "bg-ink text-ground hover:opacity-90",
   outline: "border border-line-strong text-ink hover:border-ink",
 };
@@ -35,7 +35,7 @@ export function ButtonLink({ variant = "amber", dot = false, className = "", chi
   return (
     <Link
       {...props}
-      className={`inline-flex h-12 items-center gap-2.5 rounded-full px-7 text-base font-medium transition duration-200 ease-brand md:h-[52px] ${variants[variant]} ${className}`}
+      className={`btn inline-flex h-12 items-center gap-2.5 rounded-full px-7 text-base font-medium transition duration-200 ease-brand md:h-[52px] ${variants[variant]} ${className}`}
     >
       {dot && <span aria-hidden className="size-2 rounded-full bg-amber" />}
       {children}
@@ -47,7 +47,7 @@ export function TextLink({ className = "", children, ...props }: ComponentProps<
   return (
     <Link
       {...props}
-      className={`group inline-flex items-center gap-2 border-b border-current pb-1 font-medium ${className}`}
+      className={`text-link group relative inline-flex items-center gap-2 pb-1 font-medium ${className}`}
     >
       {children}
       <Arrow className="size-4 transition-transform duration-200 ease-brand group-hover:translate-x-1" />

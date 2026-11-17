@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { ButtonLink, Container, SectionIntro, Tag } from "@/components/ui";
+import { PageTransition } from "@/components/page-transition";
+import { ShaderFrame } from "@/components/shader-frame";
+import { SplitWords } from "@/components/split-words";
+import { ButtonLink, Container, SectionIntro, Tag, TextLink } from "@/components/ui";
 import { creativeServices, engineeringServices, videoServices } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,13 +14,15 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <>
+    <PageTransition>
       <Container className="pb-20 pt-40 md:pb-28 md:pt-52">
-        <Tag>Services</Tag>
-        <h1 className="mt-8 max-w-5xl text-balance font-display text-display-l">
-          Video first. Software when you need it.
+        <div data-reveal="up">
+          <Tag>Services</Tag>
+        </div>
+        <h1 data-reveal="rise" className="mt-8 max-w-5xl text-balance font-display text-display-l">
+          <SplitWords text="Video first. Software when you need it." />
         </h1>
-        <p className="mt-8 max-w-2xl text-lead text-ink-muted">
+        <p data-reveal="up" style={{ "--i": 3 } as React.CSSProperties} className="mt-8 max-w-2xl text-lead text-ink-muted">
           Six kinds of AI video, a few creative extras, and an engineering team for the systems behind them.
         </p>
       </Container>
@@ -31,6 +36,9 @@ export default function ServicesPage() {
                 <span className="font-mono text-[13px] text-amber-text">{String(i + 1).padStart(2, "0")}</span>
                 <h2 className="mt-4 font-display text-display-m">{s.name}</h2>
                 <p className="mt-4 text-ink-muted">{s.line}</p>
+                <div data-reveal="frame" className="svc-frame mt-8 aspect-[16/10] overflow-hidden rounded-[22px] border border-line">
+                  <ShaderFrame scene={s.scene} className="size-full" />
+                </div>
               </div>
               <div className="reveal md:col-span-6 md:col-start-7">
                 <p className="text-lead">{s.detail}</p>
@@ -42,6 +50,9 @@ export default function ServicesPage() {
                     </li>
                   ))}
                 </ul>
+                <div className="mt-10">
+                  <TextLink href={`/tools/brief`}>Price a {s.name.toLowerCase()}</TextLink>
+                </div>
               </div>
             </Container>
           </article>
@@ -88,6 +99,6 @@ export default function ServicesPage() {
           <ButtonLink href="/contact">Start a project</ButtonLink>
         </Container>
       </section>
-    </>
+    </PageTransition>
   );
 }

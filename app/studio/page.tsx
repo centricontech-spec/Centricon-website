@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/page-transition";
 import Image from "next/image";
 import { ButtonLink, Container, SectionIntro, Tag } from "@/components/ui";
 import { principles, site, steps } from "@/lib/site";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function StudioPage() {
   return (
-    <>
+    <PageTransition>
       <Container className="grid gap-12 pb-20 pt-40 md:grid-cols-12 md:pb-28 md:pt-52">
         <div className="md:col-span-8">
           <Tag>Studio</Tag>
@@ -88,6 +89,6 @@ export default function StudioPage() {
           <ButtonLink href="/contact">Work with us</ButtonLink>
         </Container>
       </section>
-    </>
+    </PageTransition>
   );
 }

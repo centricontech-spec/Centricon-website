@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/page-transition";
 import { Container, Tag } from "@/components/ui";
 import { contact } from "@/lib/site";
 
@@ -83,6 +84,7 @@ const sections = [
 
 export default function PrivacyPage() {
   return (
+    <PageTransition>
     <Container className="pb-26 pt-40 md:pb-36 md:pt-52">
       <Tag>Legal</Tag>
       <h1 className="mt-8 font-display text-display-m">Privacy policy</h1>
@@ -111,5 +113,6 @@ export default function PrivacyPage() {
         </section>
       </div>
     </Container>
+    </PageTransition>
   );
 }
