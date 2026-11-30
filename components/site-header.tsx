@@ -18,6 +18,8 @@ export function SiteHeader() {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) window.__lenis?.stop();
+    else window.__lenis?.start();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -37,6 +39,7 @@ export function SiteHeader() {
             height={100}
             priority
             unoptimized
+            data-site-logo=""
             className="h-10 w-auto md:h-12"
           />
         </Link>

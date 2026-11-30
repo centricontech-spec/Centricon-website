@@ -1,77 +1,80 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { HeroVideo } from "@/components/hero-video";
+import { AnimatedLogo } from "@/components/animated-logo";
+import { Hero } from "@/components/hero";
+import { Marquee } from "@/components/marquee";
 import { Arrow, ButtonLink, Container, SectionIntro, Tag, TextLink } from "@/components/ui";
 import { audiences, contact, engineeringServices, steps, videoServices } from "@/lib/site";
 
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/*
+  Each section has its own entrance, all drawn from the logo's ideas:
+  hero        rolling words + chapter index; drifts away as you scroll
+  ticker      film strip of capabilities
+  who we are  focus pull — the statement sharpens out of blur
+  what we make strokes — rules draw across like the logo rings, names rise out of them
+  who we work with  converge — cards and words close in on the centre
+  how we work timeline — an amber line runs through the steps, lighting each one
+  engineering decode — heading compiles from random characters, rings draw beside it
+  closing     drop — the amber full stop falls into place and ripples, like the hero footage
+*/
 export default function Home() {
   return (
     <>
-      {/* HERO */}
-      <section className="relative flex min-h-[640px] flex-col justify-end overflow-hidden md:min-h-[min(100svh,960px)]">
-        <HeroVideo
-          desktop={{
-            mp4: "/video/hero/hero-desktop-1080.mp4",
-            webm: "/video/hero/hero-desktop-1080.webm",
-            poster: "/video/hero/hero-poster-desktop.jpg",
-          }}
-          mobile={{ mp4: "/video/hero/hero-mobile-720x1280.mp4", poster: "/video/hero/hero-poster-mobile.jpg" }}
-        />
-        <Container className="relative pb-12 pt-40 md:pb-16">
-          <h1 className="font-display text-display-xl">
-            <span className="hero-line"><span>We make films</span></span>
-            <span className="hero-line"><span style={{ animationDelay: "90ms" }}>with AI<span className="text-amber">.</span></span></span>
-          </h1>
-          <div className="hero-fade mt-10 flex flex-wrap items-end justify-between gap-8">
-            <p className="max-w-md text-lead text-ink/85">
-              AI video, motion and visual production for brands plus the AI systems behind them.
+      <Hero lead="AI video, motion and visual production for brands plus the AI systems behind them." />
+
+      <Marquee />
+
+      {/* WHO WE ARE — focus pull */}
+      <section className="sheet theme-light">
+        <Container className="grid gap-10 py-26 md:grid-cols-12 md:py-42">
+          <div className="md:col-span-3">
+            <div data-reveal="up">
+              <Tag>Who we are</Tag>
+            </div>
+          </div>
+          <div className="md:col-span-9">
+            <p data-reveal="focus" className="focus-pull text-balance font-display text-heading">
+              Centricon is a studio for a new kind of film. We write, direct and generate video with AI, then cut,
+              grade and score it the way a production house would.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/contact">Start a project</ButtonLink>
-              <ButtonLink href="#services" variant="outline">What we make</ButtonLink>
+            <p data-reveal="up" style={vars({ "--i": 2 })} className="mt-8 max-w-2xl text-lead text-ink-muted">
+              Brands get campaign-quality video without the cost and lead time of a shoot. And when a project needs
+              software behind it, our engineers build that too.
+            </p>
+            <div data-reveal="up" style={vars({ "--i": 3 })} className="mt-10">
+              <TextLink href="/studio">About the studio</TextLink>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* WHO WE ARE — light panel */}
-      <section className="theme-light">
-        <Container className="grid gap-10 py-26 md:grid-cols-12 md:py-42">
-          <div className="reveal md:col-span-3">
-            <Tag>Who we are</Tag>
-          </div>
-          <div className="reveal md:col-span-9">
-            <p className="text-balance font-display text-heading">
-              Centricon is a studio for a new kind of film. We write, direct and generate video with AI, then cut,
-              grade and score it the way a production house would.
-            </p>
-            <p className="mt-8 max-w-2xl text-lead text-ink-muted">
-              Brands get campaign-quality video without the cost and lead time of a shoot. And when a project needs
-              software behind it, our engineers build that too.
-            </p>
-            <TextLink href="/studio" className="mt-10">About the studio</TextLink>
-          </div>
-        </Container>
-      </section>
-
-      {/* WHAT WE MAKE */}
+      {/* WHAT WE MAKE — strokes */}
       <section id="services" className="scroll-mt-24">
         <Container className="py-26 md:py-42">
-          <SectionIntro tag="What we make" title="Video for every screen your brand lives on." />
+          <SectionIntro tag="What we make" title="Video for every screen your brand lives on." motion="rise" />
           <ul className="mt-16 border-b border-line md:mt-20">
             {videoServices.map((s, i) => (
-              <li key={s.slug} className="reveal">
+              <li key={s.slug} data-reveal="row" className="svc-row relative">
+                <span aria-hidden className="svc-rule" />
                 <Link
                   href={`/services#${s.slug}`}
-                  className="group flex flex-wrap items-center gap-x-10 gap-y-3 border-t border-line py-7 md:py-9"
+                  className="group flex flex-wrap items-center gap-x-10 gap-y-3 py-7 md:py-9"
                 >
-                  <span className="w-12 font-mono text-[13px] text-ink-muted transition-colors group-hover:text-amber-text">
-                    {String(i + 1).padStart(2, "0")}
+                  <span className="svc-fade w-12 font-mono text-[13px] text-ink-muted transition-colors group-hover:text-amber-text">
+                    {pad(i + 1)}
                   </span>
-                  <span className="flex-1 basis-80 font-display text-display-m transition-transform duration-300 ease-brand group-hover:translate-x-3">
-                    {s.name}
+                  <span className="svc-mask flex-1 basis-80">
+                    <span className="svc-name block">
+                      <span className="inline-block font-display text-display-m transition-transform duration-300 ease-brand group-hover:translate-x-3">
+                        {s.name}
+                      </span>
+                    </span>
                   </span>
-                  <span className="max-w-[34ch] text-ink-muted">{s.line}</span>
-                  <Arrow className="hidden size-5 text-ink-muted transition group-hover:text-amber md:block" />
+                  <span className="svc-fade max-w-[34ch] text-ink-muted">{s.line}</span>
+                  <Arrow className="svc-fade hidden size-5 text-ink-muted transition group-hover:text-amber md:block" />
                 </Link>
               </li>
             ))}
@@ -79,14 +82,24 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* WHO WE WORK WITH */}
+      {/* WHO WE WORK WITH — converge */}
       <section className="bg-ground-deep">
         <Container className="py-26 md:py-42">
-          <SectionIntro tag="Who we work with" title="Made for teams that need more video than a shoot can give them." />
-          <div className="mt-16 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
-            {audiences.map((a) => (
-              <div key={a.name} className="reveal bg-ground-deep p-8">
-                <h3 className="font-display text-title">{a.name}</h3>
+          <SectionIntro
+            tag="Who we work with"
+            title="Made for teams that need more video than a shoot can give them."
+            motion="converge"
+          />
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+            {audiences.map((a, i) => (
+              <div
+                key={a.name}
+                data-reveal="card"
+                style={vars({ "--i": i, "--cx": i - (audiences.length - 1) / 2, "--cx-sm": i % 2 ? 1 : -1 })}
+                className="cv-card border border-line bg-ground-deep p-8"
+              >
+                <span className="font-mono text-[12px] text-ink-muted">{pad(i + 1)}</span>
+                <h3 className="mt-8 font-display text-title">{a.name}</h3>
                 <p className="mt-4 text-ink-muted">{a.line}</p>
               </div>
             ))}
@@ -94,58 +107,89 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* HOW WE WORK — light panel */}
+      {/* HOW WE WORK — timeline */}
       <section className="theme-light">
         <Container className="py-26 md:py-42">
-          <SectionIntro tag="How we work" title="From brief to final cut." />
-          <ol className="mt-16 grid gap-y-12 sm:grid-cols-2 md:mt-20 lg:grid-cols-5">
-            {steps.map((step, i) => (
-              <li key={step.name} className="reveal border-l border-line pl-6 pr-4">
-                <span className={`font-mono text-[13px] ${i === 0 ? "text-amber-text" : "text-ink-muted"}`}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-10 font-display text-title">{step.name}</h3>
-                <p className="mt-3 text-ink-muted">{step.line}</p>
-              </li>
-            ))}
-          </ol>
+          <SectionIntro tag="How we work" title="From brief to final cut." motion="wipe" />
+          <div data-reveal="timeline" className="tl relative mt-16 md:mt-20">
+            <span aria-hidden className="tl-track" />
+            <span aria-hidden className="tl-line" />
+            <ol className="grid gap-y-12 lg:grid-cols-5 lg:gap-y-0">
+              {steps.map((step, i) => (
+                <li key={step.name} data-reveal="step" style={vars({ "--i": i })} className="tl-step relative pl-10 lg:pl-0 lg:pr-6 lg:pt-12">
+                  <span aria-hidden className="tl-dot" />
+                  <div className="tl-body">
+                    <span className="font-mono text-[13px] text-amber-text">{pad(i + 1)}</span>
+                    <h3 className="mt-3 font-display text-title lg:mt-5">{step.name}</h3>
+                    <p className="mt-3 text-ink-muted">{step.line}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </Container>
       </section>
 
-      {/* WE ALSO BUILD */}
+      {/* ENGINEERING — decode + rings */}
       <section>
         <Container className="py-26 md:py-42">
-          <SectionIntro
-            tag="Engineering"
-            title="We also build the AI behind the work."
-            lead="The same team ships software: AI agents, apps and the systems that keep them running."
-          />
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+            <AnimatedLogo
+              trigger="inView"
+              letters={false}
+              className="h-28 w-auto shrink-0 lg:order-2 lg:-mt-4 lg:h-[300px]"
+            />
+            <SectionIntro
+              tag="Engineering"
+              title="We also build the AI behind the work."
+              lead="The same team ships software: AI agents, apps and the systems that keep them running."
+              motion="scramble"
+              className="lg:order-1"
+            />
+          </div>
           <div className="mt-16 grid gap-10 sm:grid-cols-2 md:mt-20 lg:grid-cols-5">
-            {engineeringServices.map((e) => (
-              <div key={e.name} className="reveal border-t border-ink/80 pt-5">
-                <h3 className="text-lg font-medium">{e.name}</h3>
-                <p className="mt-2 text-ink-muted">{e.line}</p>
+            {engineeringServices.map((e, i) => (
+              <div key={e.name} data-reveal="scan" style={vars({ "--i": i })} className="relative pt-5">
+                <span aria-hidden className="scan" />
+                <div className="scan-body">
+                  <h3 className="text-lg font-medium">{e.name}</h3>
+                  <p className="mt-2 text-ink-muted">{e.line}</p>
+                </div>
               </div>
             ))}
           </div>
-          <TextLink href="/services#engineering" className="mt-14">Engineering services</TextLink>
+          <div data-reveal="up" className="mt-14">
+            <TextLink href="/services#engineering">Engineering services</TextLink>
+          </div>
         </Container>
       </section>
 
-      {/* CLOSING */}
+      {/* CLOSING — the drop */}
       <section className="border-t border-line">
         <Container className="py-26 md:py-42">
-          <div className="reveal">
+          <div data-reveal="up">
             <Tag marker>Start a project</Tag>
-            <h2 className="mt-8 font-display text-display-l">
-              Got an idea?
-              <br />
-              Let&apos;s film it<span className="text-amber">.</span>
-            </h2>
           </div>
-          <div className="reveal mt-14 flex flex-wrap items-center gap-x-12 gap-y-6">
-            <a href={`mailto:${contact.email}`} className="border-b border-ink pb-1 text-lead">
+          <h2 data-reveal="lines" className="mt-8 font-display text-display-l">
+            <span className="ln">
+              <span style={vars({ "--i": 0 })}>Got an idea?</span>
+            </span>
+            <span className="ln ln-inline">
+              <span style={vars({ "--i": 1 })}>Let&apos;s film it</span>
+            </span>
+            <span className="drop">
+              .
+              <span aria-hidden className="ripple">
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+          </h2>
+          <div data-reveal="up" style={vars({ "--i": 2 })} className="mt-14 flex flex-wrap items-center gap-x-12 gap-y-6">
+            <a href={`mailto:${contact.email}`} className="relative pb-1 text-lead">
               {contact.email}
+              <span aria-hidden className="draw-underline" />
             </a>
             <a href={contact.whatsappHref} className="text-lead text-ink-muted hover:text-ink">
               WhatsApp {contact.phoneDisplay}

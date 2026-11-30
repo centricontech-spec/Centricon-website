@@ -119,3 +119,36 @@ export const principles = [
   { name: "Straight about limits", line: "We tell you early what AI does well, what it doesn't, and what that means for your brief." },
   { name: "One team, end to end", line: "The people who write your script are the people who deliver the final cut." },
 ];
+
+/**
+ * Hero headline: "We make ___ with AI." cycles through these.
+ * `clip` (optional) switches the hero background per word once that footage exists,
+ * e.g. clip: "product-ads" → add a matching entry to `heroClips` in components/hero.tsx.
+ */
+export type HeroWord = { word: string; group: "Video" | "Design" | "Software"; clip?: string };
+
+export const heroReel: HeroWord[] = [
+  { word: "films", group: "Video" },
+  { word: "product ads", group: "Video" },
+  { word: "social content", group: "Video" },
+  { word: "avatars", group: "Video" },
+  { word: "music videos", group: "Video" },
+  { word: "brands", group: "Design" },
+  { word: "automations", group: "Software" },
+  { word: "apps", group: "Software" },
+];
+
+/** The film-strip ticker under the hero. */
+export const capabilities = [
+  "Brand films",
+  "Product ads",
+  "Social content",
+  "AI avatars",
+  "Music videos",
+  "Localisation",
+  "Product photography",
+  "Motion graphics",
+  "Brand identity",
+  "AI agents",
+  "Web and mobile apps",
+];
