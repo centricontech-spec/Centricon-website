@@ -7,13 +7,16 @@ export const site = {
   tagline: "AI film and video studio",
   description:
     "AI video, motion and visual production for brands — plus the AI systems behind them.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://centriconlabs.com",
   location: "Pakistan · working with clients worldwide",
   year: 2026,
 };
 
 export const contact = {
-  email: "centricon.tech@gmail.com",
+  /** Project enquiries. */
+  email: "contact@centriconlabs.com",
+  /** General questions. */
+  infoEmail: "info@centriconlabs.com",
   phoneDisplay: "+92 343 3021725",
   phoneHref: "tel:+923433021725",
   whatsappHref: "https://wa.me/923433021725",

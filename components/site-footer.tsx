@@ -26,6 +26,7 @@ export function SiteFooter() {
           <p className="font-brand text-label uppercase text-ink-muted">Contact</p>
           <ul className="mt-5 space-y-3">
             <li><a href={`mailto:${contact.email}`} className="hover:text-amber-text">{contact.email}</a></li>
+            <li><a href={`mailto:${contact.infoEmail}`} className="hover:text-amber-text">{contact.infoEmail}</a></li>
             <li><a href={contact.whatsappHref} className="hover:text-amber-text">WhatsApp {contact.phoneDisplay}</a></li>
             <li><a href={contact.linkedin} className="hover:text-amber-text">LinkedIn</a></li>
           </ul>

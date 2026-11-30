@@ -14,7 +14,8 @@ export const metadata: Metadata = {
 
 const channels = [
   { label: "WhatsApp", value: contact.phoneDisplay, href: contact.whatsappHref, note: "Fastest" },
-  { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+  { label: "Projects", value: contact.email, href: `mailto:${contact.email}` },
+  { label: "General", value: contact.infoEmail, href: `mailto:${contact.infoEmail}` },
   { label: "Phone", value: contact.phoneDisplay, href: contact.phoneHref },
   { label: "LinkedIn", value: "centricon-tech", href: contact.linkedin },
 ];
