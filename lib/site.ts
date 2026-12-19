@@ -1,17 +1,22 @@
+import type { ShaderScene } from "@/lib/scenes";
+
 // All business content in one place. Edit copy here, not in the page files.
 
 export const site = {
   name: "Centricon",
   tagline: "AI film and video studio",
   description:
-    "AI video, motion and visual production for brands — plus the AI systems behind them.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  location: "Pakistan · working with clients worldwide",
+    "AI video studio in Karachi making brand films, product ads, Reels and AI avatar videos for brands worldwide. Get a free estimate in 2 minutes.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://centriconlabs.com",
+  location: "Karachi, Pakistan · working with clients worldwide",
   year: 2026,
 };
 
 export const contact = {
-  email: "centricon.tech@gmail.com",
+  /** Project enquiries. */
+  email: "contact@centriconlabs.com",
+  /** General questions. */
+  infoEmail: "info@centriconlabs.com",
   phoneDisplay: "+92 343 3021725",
   phoneHref: "tel:+923433021725",
   whatsappHref: "https://wa.me/923433021725",
@@ -21,6 +26,8 @@ export const contact = {
 
 export const nav = [
   { href: "/services", label: "Services" },
+  { href: "/work", label: "Work" },
+  { href: "/tools", label: "Free tools" },
   { href: "/studio", label: "Studio" },
   { href: "/contact", label: "Contact" },
 ];
@@ -31,11 +38,14 @@ export type Service = {
   line: string;
   detail: string;
   includes: string[];
+  /** Which generated scene plays beside this service (see lib/scenes.ts). */
+  scene: ShaderScene;
 };
 
 export const videoServices: Service[] = [
   {
     slug: "brand-films",
+    scene: "silk",
     name: "Brand films",
     line: "Story-led films for launches, campaigns and brand moments.",
     detail:
@@ -44,6 +54,7 @@ export const videoServices: Service[] = [
   },
   {
     slug: "product-ads",
+    scene: "orb",
     name: "Product ads",
     line: "Your product in scenes no shoot could afford.",
     detail:
@@ -52,6 +63,7 @@ export const videoServices: Service[] = [
   },
   {
     slug: "social-content",
+    scene: "feed",
     name: "Social content",
     line: "Vertical-first series for Reels, TikTok and Shorts.",
     detail:
@@ -60,6 +72,7 @@ export const videoServices: Service[] = [
   },
   {
     slug: "ai-avatars",
+    scene: "voice",
     name: "AI avatars",
     line: "Presenters and spokespeople who speak any language.",
     detail:
@@ -68,6 +81,7 @@ export const videoServices: Service[] = [
   },
   {
     slug: "music-visuals",
+    scene: "spectrum",
     name: "Music visuals",
     line: "Visualisers, lyric videos and full music videos.",
     detail:
@@ -76,6 +90,7 @@ export const videoServices: Service[] = [
   },
   {
     slug: "localisation",
+    scene: "globe",
     name: "Localisation",
     line: "Dub and lip-sync your existing videos into new markets.",
     detail:
@@ -151,4 +166,94 @@ export const capabilities = [
   "Brand identity",
   "AI agents",
   "Web and mobile apps",
+];
+
+/* ------------------------------------------------------------------------------------------
+   Free tools — the four lead tools. Order here is the order on the homepage and the /tools page.
+   ------------------------------------------------------------------------------------------ */
+export type Tool = {
+  slug: "brief" | "storyboard" | "prompt-lab" | "teaser";
+  href: string;
+  name: string;
+  kicker: string;
+  line: string;
+  cta: string;
+  time: string;
+};
+
+export const tools: Tool[] = [
+  {
+    slug: "brief",
+    href: "/tools/brief",
+    name: "Video Brief Builder",
+    kicker: "Instant estimate",
+    line: "Six quick questions. You get a price range, a timeline and the format we'd recommend.",
+    cta: "Get my estimate",
+    time: "2 minutes",
+  },
+  {
+    slug: "storyboard",
+    href: "/tools/storyboard",
+    name: "Concept and Storyboard Generator",
+    kicker: "See it before you spend",
+    line: "Describe your product. Get three ad concepts, each with a shot list, storyboard frames and prompts.",
+    cta: "Generate concepts",
+    time: "1 minute",
+  },
+  {
+    slug: "prompt-lab",
+    href: "/tools/prompt-lab",
+    name: "Prompt Lab",
+    kicker: "Cinematic prompt builder",
+    line: "Pick the shot, lens, light and camera move. It writes the prompt for Veo, Kling, Sora, Runway or Seedance.",
+    cta: "Open the lab",
+    time: "Free, no sign-up",
+  },
+  {
+    slug: "teaser",
+    href: "/tools/teaser",
+    name: "Free Product Teaser",
+    kicker: "Made by our team",
+    line: "Send one product photo. We turn it into a five-second AI clip so you can see your product on film.",
+    cta: "Request a teaser",
+    time: "Back in 3 working days",
+  },
+];
+
+/** The free teaser offer. Change the numbers here; the page reads them. */
+export const teaser = {
+  perWeek: 10,
+  turnaround: "3 working days",
+  clipSeconds: 5,
+};
+
+/* ------------------------------------------------------------------------------------------
+   Work — the portfolio.
+   Each entry with `placeholder: true` is a slot waiting for a real piece: it shows a generated
+   scene and a "Sample slot" badge. To publish a piece, add its video and poster under
+   public/work/, fill in the fields and remove `placeholder`.
+   ------------------------------------------------------------------------------------------ */
+export type WorkItem = {
+  slug: string;
+  title: string;
+  client: string;
+  kind: string;
+  line: string;
+  /** Generated scene used until real footage is added. */
+  scene: ShaderScene;
+  /** Real footage: paths under /public. */
+  video?: string;
+  poster?: string;
+  placeholder?: boolean;
+  /** Grid size on desktop. */
+  span?: "wide" | "tall" | "normal";
+};
+
+export const work: WorkItem[] = [
+  { slug: "brand-film", title: "Brand film", client: "Your brand here", kind: "Brand films", line: "A 60-second launch film, written and generated end to end.", scene: "silk", placeholder: true, span: "wide" },
+  { slug: "product-ad", title: "Product ad", client: "Your brand here", kind: "Product ads", line: "One product, three impossible locations, cut for paid social.", scene: "orb", placeholder: true, span: "tall" },
+  { slug: "social-series", title: "Social series", client: "Your brand here", kind: "Social content", line: "Twelve vertical videos a month, one consistent look.", scene: "feed", placeholder: true },
+  { slug: "avatar-explainer", title: "Avatar explainer", client: "Your brand here", kind: "AI avatars", line: "A presenter who delivers the same script in six languages.", scene: "voice", placeholder: true },
+  { slug: "music-visual", title: "Music visual", client: "Your artist here", kind: "Music visuals", line: "A visualiser loop and a lyric video for a single release.", scene: "spectrum", placeholder: true, span: "tall" },
+  { slug: "localised-ad", title: "Localised ad", client: "Your brand here", kind: "Localisation", line: "One ad, dubbed and lip-synced for four markets.", scene: "globe", placeholder: true, span: "wide" },
 ];

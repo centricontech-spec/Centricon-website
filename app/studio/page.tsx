@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { PageTransition } from "@/components/page-transition";
 import Image from "next/image";
 import { ButtonLink, Container, SectionIntro, Tag } from "@/components/ui";
 import { principles, site, steps } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Studio",
+  title: "About our AI video studio in Karachi",
   description:
-    "Centricon is an AI film and video studio that also builds AI systems. How we work and what we believe.",
+    "Centricon is an AI video and software studio in Karachi, Pakistan, making films, ads and social content for brands worldwide.",
   alternates: { canonical: "/studio" },
 };
 
 export default function StudioPage() {
   return (
-    <>
+    <PageTransition>
       <Container className="grid gap-12 pb-20 pt-40 md:grid-cols-12 md:pb-28 md:pt-52">
         <div className="md:col-span-8">
           <Tag>Studio</Tag>
@@ -88,6 +89,6 @@ export default function StudioPage() {
           <ButtonLink href="/contact">Work with us</ButtonLink>
         </Container>
       </section>
-    </>
+    </PageTransition>
   );
 }

@@ -176,9 +176,9 @@ export function Hero({ lead }: { lead: string }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/contact">Start a project</ButtonLink>
-            <ButtonLink href="#services" variant="outline">
-              What we make
+            <ButtonLink href="/tools/brief">Get a free estimate</ButtonLink>
+            <ButtonLink href="/contact" variant="outline">
+              Start a project
             </ButtonLink>
           </div>
         </div>

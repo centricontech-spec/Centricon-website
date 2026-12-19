@@ -5,6 +5,7 @@ import { Intro, IntroScript } from "@/components/intro";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { Spotlight } from "@/components/spotlight";
 import { contact, site } from "@/lib/site";
 import "./globals.css";
 
@@ -28,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Centricon — AI film and video studio",
+    default: "Centricon — AI video production studio, Karachi",
     template: "%s — Centricon",
   },
   description: site.description,
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Centricon",
-    title: "Centricon — AI film and video studio",
+    title: "Centricon — AI video production studio, Karachi",
     description: site.description,
   },
   twitter: { card: "summary_large_image" },
@@ -44,12 +45,21 @@ export const metadata: Metadata = {
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": "ProfessionalService",
+  "@id": `${site.url}/#business`,
   name: "Centricon",
   url: site.url,
   logo: `${site.url}/brand/centricon-logo-on-dark.svg`,
+  image: `${site.url}/opengraph-image.jpg`,
   email: contact.email,
   telephone: contact.phoneDisplay,
+  address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
+  areaServed: [
+    { "@type": "City", name: "Karachi" },
+    { "@type": "Country", name: "Pakistan" },
+    "Worldwide",
+  ],
+  knowsAbout: ["AI video production", "Product ads", "Brand films", "Short-form video editing", "AI avatars", "Video localisation"],
   sameAs: [contact.linkedin],
   description: site.description,
 };
@@ -77,6 +87,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <RevealObserver />
         <SmoothScroll />
+        <Spotlight />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
